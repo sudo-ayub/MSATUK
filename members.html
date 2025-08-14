@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MSATUK Members</title>
+  <meta charset="UTF-8">
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js"></script>
+
+  <!-- jsPDF + autoTable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <!--this is for filter by course-->
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; visibility: hidden; }
+    h2 { text-align: center; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #333; color: white; }
+    select, input, button { margin-bottom: 15px; padding: 5px; }
+    #loginForm { max-width: 300px; margin: auto; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 0 5px #ccc; }
+    #membersSection { display: none; }
+    #downloadPDF { background: #007BFF; color: white; border: none; cursor: pointer; padding: 7px 12px; border-radius: 5px; }
+    #downloadPDF:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+
+<!-- Login Form -->
+<div id="loginForm">
+  <h2>Admin Login</h2>
+  <input type="email" id="email" placeholder="Email" required><br><br>
+  <input type="password" id="password" placeholder="Password" required><br><br>
+  <button id="loginBtn">Login</button>
+  <p id="loginMessage" style="color:red;"></p>
+</div>
+
+<!-- Members Table Section -->
+<div id="membersSection">
+  <h2>MSATUK Member List</h2>
+
+  <label>Filter by Year:</label>
+  <input type="text" id="filterYear">
+  
+  <label>Filter by Course:</label>
+  <select id="filterCourse">
+    <option value="">All</option>
+    <option>Not availabe</option>
+    <!--short courses-->
+    <option>Accounting Technicians Diploma (ATD) course Level 1</option>
+    <option>Advanced Certificate In Drug And Substance Abuse Rehabilitation</option>
+    <option>Archives and Records Management</option>
+    <option>Certificate in Additive Manufacturing</option>
+    <option>Certificate in Android Mobile Application Development</option>
+    <option>Certificate in Auto-Cad Modelling And Drafting</option>
+    <option>Certificate In Basic Food And Beverage Service</option>
+    <option>Certificate In Basic Food Production Techniques</option>
+    <option>Certificate in Basic Hydraulics (Introductory Course)</option>
+    <option>Certificate In Basic Mixology (An Introduction)</option>
+    <option>Certificate in Basics of Artificial Intelligence and Machine Learning</option>
+    <option>Certificate In Basic Tour Guiding (Refresher Course)</option>
+    <option>Certificate in Biomass For Renewable Energy Production</option>
+    <option>Certificate in Boiler Operator</option>
+    <option>Certificate In Business Information Technology (CIT)I&amp;II</option>
+    <option>Certificate in CNC Lathe Operations</option>
+    <option>Certificate in CNC Milling Operations</option>
+    <option>Certificate in Community Management of Acute Malnutrition (CMAM)</option>
+    <option>Certificate in Computer Networks</option>
+    <option>Certificate in Computer Repair And Maintenance</option>
+    <option>Certificate in Computing Science and Technology</option>
+    <option>Certificate in Conventional Lathe Machining</option>
+    <option>Certificate in Conventional Milling</option>
+    <option>Certificate In Creative Writing</option>
+    <option>Certificate In Cybersecurity</option>
+    <option>Certificate in Data Science and Data Analytics</option>
+    <option>Certificate in Diabetes Management for Dieticians/Nutritionists and Health Professionals</option>
+    <option>Certificate In Digital Library Management</option>
+    <option>Certificate in Electrical Installation Technician I Domestic/Residential Wiring)</option>
+    <option>Certificate in Electrical Installation Technician II (Commercial Buildings Wiring)</option>
+    <option>Certificate in Electrical Installation Technician III (Industrial Wiring)</option>
+    <option>Certificate In English For Academic Purposes</option>
+    <option>Certificate In English For General Purposes: Advanced Level English (Level C1)</option>
+    <option>Certificate In English For General Purposes: Communicative Competence</option>
+    <option>Certificate In English For General Purposes: Elementary Level English (Level A2)</option>
+    <option>Certificate In English For General Purposes: English For Beginners (Level A1)</option>
+    <option>Certificate In English For General Purposes: Intermediate Level English (Level B1)</option>
+    <option>Certificate In English For General Purposes: Proficiency In English (Level C2)</option>
+    <option>Certificate In English For General Purposes: Upper-Intermediate Level English (Level B2)</option>
+    <option>Certificate In English For Occupational Purposes</option>
+    <option>Certificate In English For Occupational Purposes</option>
+    <option>Certificate In Fleet Management</option>
+    <option>Certificate In Fundraising And Grant Writing</option>
+    <option>Certificate In Garment Construction Techniques</option>
+    <option>Certificate In HVAC Operator</option>
+    <option>Certificate in Industrial Automation Using PLCs</option>
+    <option>Certificate in Iot [Internet of Things]</option>
+    <option>Certificate in Manual Metal Arc Welding (MMA)</option>
+    <option>Certificate in Metal - Inert Gas Welding (MIG)</option>
+    <option>Certificate in Motor Rewinding</option>
+    <option>Certificate In Nail Art</option>
+    <option>Certificate In Natural Hair Designs</option>
+    <option>Certificate in Obesity and Weight Management for Nutritionist/ Dieticians and Health Professionals</option>
+    <option>Certificate in Occupational Health and Safety(OHS)</option>
+    <option>Certificate in Oxy-Acetylene Gas Welding</option>
+    <option>Certificate in Proposal Writing, Fund- Raising and Professional Report Writing</option>
+    <option>Certificate In Records And Archives Management</option>
+    <option>Certificate in Referencing or Masters and PHD Students</option>
+    <option>Certificate in Refrigeration System Operator</option>
+    <option>Certificate In Soft Furnishing</option>
+    <option>Certificate in Solar PV T1 And T2</option>
+    <option>Certificate In Solar PV T3</option>
+    <option>Certificate in Solidworks Modelling And Drafting</option>
+    <option>Certificate in Sports Nutrition</option>
+    <option>Certificate in Starting a Dietetic/ Nutrition Practice</option>
+    <option>Certificate In Stress Management</option>
+    <option>Certificate In Sustainability Entrepreneurship</option>
+    <option>Certificate in Tungsten Inert Gas Welding</option>
+    <option>Certificate In Web Application Development</option>
+    <option>Certificate in Web Development Using Javascript</option>
+    <option>Certified Credit Professionals (CCP) course - Advacnced Level</option>
+    <option>Certified Credit Professionals (CCP) course - Advacnced Level</option>
+    <option>Certified Credit Professionals (CCP) course - Foundational Level</option>
+    <option>Certified Credit Professionals (CCP) course - Foundational Level</option>
+    <option>Certified Credit Professionals (CCP) course - Intermediate Level</option>
+    <option>Certified Credit Professionals (CCP) course - Intermediate Level</option>
+    <option>Certified Investment and Financial Analysts (CIFA) course - Advanced Level</option>
+    <option>Certified Investment and Financial Analysts (CIFA) course - Foundational Level</option>
+    <option>Certified Investment and Financial Analysts (CIFA) course - Intermediate Level</option>
+    <option>Certified Public Accountants (CPA) - Foundational Level</option>
+    <option>Certified Public Accountants (CPA) - Intermediate Level</option>
+    <option>Certified Public Accountants (CPA) - Intermediate Level</option>
+    <option>Certified Secretaries (CS) course - Advanced Level</option>
+    <option>Certified Secretaries (CS) course - Advanced Level</option>
+    <option>Certified Secretaries (CS) course -Foundational Level</option>
+    <option>Certified Secretaries (CS) course - Intermediate Level</option>
+    <option>Course in Applied Computational Chemistry</option>
+    <option>Course In Good Laboratory Practices</option>
+    <option>Course in Good Manufacturing Practices</option>
+    <option>Diploma in Data Management and Analytics (DDMA) Level 1, 2 and 3</option>
+    <option>Industrial and Laboratory Chemical Waste Management</option>
+    <option>Laboratory Technician Training (Laboratory Safety and Reagents Preparation)</option>
+    <option>Library Science</option>
+    <option>Liquid Detergents Production Course</option>
+    <option>Quality Control and Quality Assurance</option>
+    <option>Sanitizers Production Course</option>
+    <option>Training in Chemical Risk Assessment</option>
+    <option>Training in Chemical Safety And Security</option>
+    <option>Training in Separation Technique (Gas Chromatography and High Performance Liquid Chromatography Training HPLC)</option>
+    <option>Training In Spectroscopic Methods Of Analysis(Atomic Absorption Spectrophotometry, UV-Vis, Fourier Transform Infrared Spectroscopy Training, Polarimetry)</option>
+    <option>Training in Water Quality Testing</option>
+    <!--diploma-->
+    <option>Diploma in Accountancy</option>
+    <option>Diploma in Business Studies ( Business Management/Human Resource Management/Marketing/Logistics and Supply Chain Management/ International Business )</option>
+    <option>Diploma in Counselling Psychology</option>
+    <option>Diploma in Criminology and Security Studies</option>
+    <option>Diploma in Disaster Management</option>
+    <option>Diploma in Entepreneurship</option>
+    <option>Diploma in Integrated Water Resources Management</option>
+    <option>Diploma in International Relations and Diplomacy</option>
+    <option>Diploma in Legal Studies</option>
+    <option>Diploma in Music</option>
+    <option>Diploma in Office Administration: Business Secretarial</option>
+    <option>Diploma in Office Administration: Foreign Language e Secretarial</option>
+    <option>Diploma in Office Administration: Legal Secretarial</option>
+    <option>Diploma in Office Administration: Medical Secretarial</option>
+    <option>Diploma in Pharmaceutical Technology</option>
+    <option>Diploma in Public Health</option>
+    <option>Diploma in Social Work and Community Development</option>
+    <option>Diploma in Technology ( Actuarial Science )</option>
+    <option>Diploma in Technology (Aeronautical Engineering)</option>
+    <option>Diploma in Technology (Analytical Chemistry)</option>
+    <option>Diploma in Technology (Applied Statistics)</option>
+    <option>Diploma in Technology (Architecture)</option>
+    <option>Diploma in Technology (Archives and Records Managements)</option>
+    <option>Diploma in Technology (Biotechnology)</option>
+    <option>Diploma in Technology (Building Construction)</option>
+    <option>Diploma in Technology (Business Information Technology)</option>
+    <option>Diploma in Technology (Chemical Engineering Technology)</option>
+    <option>Diploma in Technology (Civil Engineering)</option>
+    <option>Diploma in Technology (Communication and Computer Networks)</option>
+    <option>Diploma in Technology (Community Health and Wellness)</option>
+    <option>Diploma in Technology (Computer Technology)</option>
+    <option>Diploma in Technology (Construction Management)</option>
+    <option>Diploma in Technology (Design)</option>
+    <option>Diploma in Technology (Electrical and Electronics Engineering)</option>
+    <option>Diploma in Technology (Event and Convention Management)</option>
+    <option>Diploma in Technology (Fashion Design)</option>
+    <option>Diploma in Technology (Geoinformation Technology)</option>
+    <option>Diploma in Technology (Hairdressing and Beauty Therapy)</option>
+    <option>Diploma in Technology (Hotel and Restaurant Management)</option>
+    <option>Diploma in Technology in Biochemistry</option>
+    <option>Diploma in Technology (Industrial Chemistry)</option>
+    <option>Diploma in Technology in Ecology and Conservation Biology</option>
+    <option>Diploma in Technology in Food Science and Technology</option>
+    <option>Diploma in Technology (Information Technology)</option>
+    <option>Diploma in Technology in Health Records and Information Technology</option>
+    <option>Diploma in Technology in Industrial and Applied Biology</option>
+    <option>Diploma in Technology (Institutional Catering and Accommodation Management)</option>
+    <option>Diploma in Technology (Journalism and Mass Communication)</option>
+    <option>Diploma in Technology (Library and Information Science)</option>
+    <option>Diploma in Technology (Mechanical Engineering: Automotive and Autotronic Engineering)</option>
+    <option>Diploma in Technology (Mechanical Engineering: Manufacturing Engineering)</option>
+    <option>Diploma in Technology (Mechanical Engineering: Mechatronics Engineering)</option>
+    <option>Diploma in Technology (Mechanical Engineering: Plant Engineering)</option>
+    <option>Diploma in Technology (Mechanical Engineering: Refrigiration and Air Conditioning)</option>
+    <option>Diploma in Technology (Mechanical Engineering: Structural Fabrication and Metallurgical Engineering)</option>
+    <option>Diploma in Technology Nutrition and Dietetics</option>
+    <option>Diploma in Technology (Printing)</option>
+    <option>Diploma in Technology (Quantity Surveying)</option>
+    <option>Diploma in Technology (Real Estate)</option>
+    <option>Diploma in Technology Science Laboratory Technology</option>
+    <option>Diploma in Technology (Surveying Technology)</option>
+    <option>Diploma in Technology (Technical and Applied Physics)</option>
+    <option>Diploma in Technology (Textile Technology)</option>
+    <option>Diploma in Technology (Tourism and Travel Management)</option>
+    <!--bachelor-->
+    <option>Bachelor in Technology (Journalism and Mass Communication)</option>
+    <option>Bachelor of Architectural Studies/Bachelor of Architecture</option>
+    <option>Bachelor of Arts in Communication Studies</option>
+    <option>Bachelor of Arts in Criminology and Security Management</option>
+    <option>Bachelor of Arts in International Relations and Diplomacy</option>
+    <option>Bachelor of Arts in Philosophy and Development Studies</option>
+    <option>Bachelor of Arts in Social Work and Community Development</option>
+    <option>Bachelor of Arts in Theatre Studies</option>
+    <option>Bachelor of Arts in Visual Art</option>
+    <option>Bachelor of Arts Music Studies</option>
+    <option>Bachelor of Building Surveying and Management</option>
+    <option>Bachelor of Business Studies : ( Business Management/Human Resource Management/Marketing/Logistics and Supply Chain Management/ International Business)</option>
+    <option>Bachelor of Commerce</option>
+    <option>Bachelor of Economics</option>
+    <option>Bachelor of Engineering (Aeronautical Engineering)</option>
+    <option>Bachelor of Engineering (Chemical Engineering)</option>
+    <option>Bachelor of Engineering (Civil Engineering)</option>
+    <option>Bachelor of Engineering (Electrical & Electronics Engineering)</option>
+    <option>Bachelor of Engineering (Geospatial Engineering)</option>
+    <option>Bachelor of Engineering in Biosystems and Environmental Engineering</option>
+    <option>Bachelor of Engineering (Mechanical Engineering)</option>
+    <option>Bachelor of Music</option>
+    <option>Bachelor of Philosophy in Technology (Printing Technology)</option>
+    <option>Bachelor of Quantity Surveying</option>
+    <option>Bachelor of Real Estate</option>
+    <option>Bachelor of Science (Biochemistry)</option>
+    <option>Bachelor of Science (Counseling Psychology)</option>
+    <option>Bachelor of Science Geology and Mining Technology</option>
+    <option>Bachelor of Science in Accountancy</option>
+    <option>Bachelor of Science in Event and Convention Management</option>
+    <option>Bachelor of Science in Hospitality Management</option>
+    <option>Bachelor of Science in Information Science</option>
+    <option>Bachelor of Science in Social Work</option>
+    <option>Bachelor of Science (Land Administration)</option>
+    <option>Bachelor of Science (Mathematics)</option>
+    <option>Bachelor of Science (Medical Laboratory Science)</option>
+    <option>Bachelor of Science (Nutrition and Dietetics)</option>
+    <option>Bachelor of Science (Public Health)</option>
+    <option>Bachelor of Technology ( Applied Statistics )</option>
+    <option>Bachelor of Technology (Building Construction)</option>
+    <option>Bachelor of Technology (Business Information Technology)</option>
+    <option>Bachelor of Technology (Chemical Engineering)</option>
+    <option>Bachelor of Technology (Civil Engineering)</option>
+    <option>Bachelor of Technology ( Communication and Computer Networks)</option>
+    <option>Bachelor of Technology (Community Health and Wellness)</option>
+    <option>Bachelor of Technology (Computer Technology)</option>
+    <option>Bachelor of Technology (Ecology and Conservation Biology)</option>
+    <option>Bachelor of Technology (Electrical and Electronics Eng. Technology )</option>
+    <option>Bachelor of Technology (Environmental Biology)</option>
+    <option>Bachelor of Technology (Environmental Resource Management)</option>
+    <option>Bachelor of Technology ( Fashion Design )</option>
+    <option>Bachelor of Technology (Food Science and Technology)</option>
+    <option>Bachelor of Technology (Geoinformation Technology)</option>
+    <option>Bachelor of Technology in Applied Biology</option>
+    <option>Bachelor of Technology in Biotechnology</option>
+    <option>Bachelor of Technology in Design</option>
+    <option>BACHELOR OF TECHNOLOGY (Industrial and Applied Chemistry)</option>
+    <option>Bachelor of Technology in Environmental Science</option>
+    <option>Bachelor of Technology (Information Technology)</option>
+    <option>Bachelor of Technology in Health Systems Management</option>
+    <option>Bachelor of Technology in Hotel and Restaurant Management</option>
+    <option>Bachelor of Technology in Information Studies</option>
+    <option>Bachelor of Technology in Institutional Catering & Accommodation</option>
+    <option>Bachelor of Technology in Integrated Water Resources Management</option>
+    <option>Bachelor of Technology in Medicinal Chemistry</option>
+    <option>Bachelor of Technology in Office Administration and Technology</option>
+    <option>Bachelor of Technology in Science Laboratory Technology</option>
+    <option>Bachelor of Technology in Tourism and Travel Management</option>
+    <option>Bachelor of Technology(Mechanical Engineering Technology )</option>
+    <option>Bachelor of Technology (Nutrition and Dietetics)</option>
+    <option>Bachelor of Technology (Printing)</option>
+    <option>Bachelor of Technology (Surveying Technology)</option>
+    <option>BACHELOR OF TECHNOLOGY (Technical and Applied Physics)</option>
+    <option>Bachelor of Technology ( Textile Technology )</option>
+    <option>Bachelor of The Built Environment (Construction Management)</option>
+    <!--postgraduate-->
+    <option>Postgraduate Certificate in Research Methods</option>
+    <option>Postgraduate Diploma in Technical and Vocational Education</option>
+    <!--masters-->
+    <option>Master of Applied Linguistics (Course Work, Examination and Research)</option>
+    <option>Master of Applied Linguistics (Research and Thesis)</option>
+    <option>Master of Arts in Entrepreneurship</option>
+    <option>Master of Business Administration: (Accounting, Finance, Human Resource Management, Logistics and Supply Chain Management, Marketing Management, Strategic Management, Business Analytics, Information Systems and Technology Management, Operations Strategy and Management, International Trade and Business Management, Risk and Actuarial Science, Innovation and Entrepreneurship Management)</option>
+    <option>Master of Construction Project Management</option>
+    <option>Master of Engineering in Civil Engineering</option>
+    <option>Master of Knowledge Management</option>
+    <option>Master of Musical Arts in Composition or Performance</option>
+    <option>Master of Music in Music Education or African Music Studies</option>
+    <option>Master of Philosophy in Applied Parasitology</option>
+    <option>Master of Planning with specialization in: • Metropolitan Planning & Urban Management • Urbanism & Design • Urban Conservation • Landscape Urbanism</option>
+    <option>Master of Public Health Options in • Health Systems Management and Finance • Population and Community Health • Epidemiology and Disease Control • Sexuality Studies and Human Health • Environmental and Occupational Health</option>
+    <option>Master of Real Estate Investment and Finance</option>
+    <option>Master of Science (Electrical and Electronics Engineering)</option>
+    <option>Master of Science in Applied Parasitology</option>
+    <option>Master of Science in Applied Statistics</option>
+    <option>Master of Science in Biochemistry</option>
+    <option>Master of Science in Biotechnology</option>
+    <option>Master of Science in Chemical and Process Engineering: Options • Process Engineering • Food and Biochemical Engineering • Energy and Environment</option>
+    <option>Master of Science in Clinical Chemistry</option>
+    <option>Master of Science in Clinical Haematology & Blood Transfusion Science</option>
+    <option>Master of Science in Clinical Histocytopathology</option>
+    <option>Master of Science in Community Nutrition</option>
+    <option>Master of Science in Computational Chemistry</option>
+    <option>Master of Science in Entrepreneurship</option>
+    <option>Master of Science in Event Management</option>
+    <option>Master of Science in Food Science and Technology</option>
+    <option>Master of Science in Forensic Biochemistry</option>
+    <option>Master of Science in Genetics</option>
+    <option>Master of Science in Hospitality Management</option>
+    <option>Master of Science in Immunology</option>
+    <option>Master of Science in Information and Knowledge Management</option>
+    <option>Master of Science in International Relations</option>
+    <option>Master of Science in Library and information Science</option>
+    <option>Master of Science in Mathematics (Pure or Applied Mathematics)</option>
+    <option>Master of Science in Medical Microbiology</option>
+    <option>Master of Science in Medical Parasitology</option>
+    <option>Master of Science in Medical Physics</option>
+    <option>Master of Science in Medical Virology</option>
+    <option>Master of Science in Microbiology</option>
+    <option>Master of Science in Physics</option>
+    <option>Master of Science in Records and Archives Management</option>
+    <option>Master of Science (Land Administration)</option>
+    <option>Master of Technology in Analytical Chemistry</option>
+    <option>Master of Technology in Applied Entomology</option>
+    <option>Master of Technology in Applied Parasitology</option>
+    <option>Master of Technology in Biotechnology</option>
+    <option>Master of Technology in Communication and Computer Networks</option>
+    <option>Master of Technology in Computer Technology</option>
+    <option>Master of Technology in Environmental Resource Management</option>
+    <option>Master of Technology in Food Science and Technology</option>
+    <option>Master of Technology in Integrated Water Resources Management</option>
+    <option>Master of Technology in Petroleum Chemical Technology</option>
+    <option>Master of Technology ( Mechanical Engineering Technology)</option>
+    <option>Masters in Global Developments and Public Policy</option>
+    <option>Masters of Technology in Design and Interactive Media</option>
+    <!--PhD-->
+    <option>Doctor of Philosophy in Applied Linguistics (Course work, Examination and Research)</option>
+    <option>Doctor of Philosophy in Applied Linguistics (Research and Thesis)</option>
+    <option>Doctor of Philosophy in Aquaculture</option>
+    <option>Doctor of Philosophy in Biochemistry</option>
+    <option>Doctor of Philosophy in Biodiversity Conservation</option>
+    <option>Doctor of Philosophy in Bioinformatics</option>
+    <option>Doctor of Philosophy in Biotechnology</option>
+    <option>Doctor of Philosophy in Business Administration: (Accounting, Finance, Human Resource Management, Logistics and Supply Chain Management, Marketing Management, Strategic Management, Business Analytics, Information Systems and Technology Management, Operations Strategy and Management, International Trade and Business Management, Risk and Actuarial Science, Innovation and Entrepreneurship Management)</option>
+    <option>Doctor of Philosophy in Entomology</option>
+    <option>Doctor of Philosophy in Environmental Resource Management</option>
+    <option>Doctor of Philosophy in Epidemiology and Disease control</option>
+    <option>Doctor of Philosophy in Fashion Design and Technology</option>
+    <option>Doctor of Philosophy in Global Developments and Public Policy</option>
+    <option>Doctor of Philosophy in Immunology</option>
+    <option>Doctor of Philosophy in International Relations and Diplomacy</option>
+    <option>Doctor of Philosophy in Nutritional Sciences</option>
+    <option>Doctor of Philosophy in Parasitology</option>
+    <option>Doctor of Philosophy in Plant Taxonomy</option>
+    <option>Doctor of Philosophy in Public Health: (No Course Work, Research Based Only) Options • Epidemiology and Disease control • Epidemiology Informatics • Epidemiology and Biostatistics • Epidemiology Informatics • Health Systems Management • Health Economics • Environmental and Occupational Health • Population and Community Health •Health Records Management</option>
+    <option>Doctor of Philosophy in Textile Technology</option>
+    <option>Doctor of Philosophy in Urban and Regional Development</option>
+    <option>Doctor of Philosophy in Wildlife Conservation Management</option>
+    <option>PhD In Biomedical Science(Medical Microbiology, Medical Immunology, Medical Parasitology, Clinical Haematology & Blood Transfusion Science, Clinical Chemistry, Clinical Histocytopathology, Medical Virology)</option>
+    <option>PhD in (Chemical Engineering)</option>
+    <option>PhD in Chemistry</option>
+    <option>PhD in Civil Engineering</option>
+    <option>PhD in Construction: Project Management</option>
+    <option>PhD in Design</option>
+    <option>PhD in Electrical and Electronic Engineering</option>
+    <option>PhD in Entrepreneurship</option>
+    <option>PhD in Epidemiology and Biostatics</option>
+    <option>PhD in Food Science and Technology</option>
+    <option>PhD in Geospatial Sciences</option>
+    <option>PhD in Health Systems and Finance</option>
+    <option>PhD in Hospitality Management</option>
+    <option>PhD in Human Nutrition</option>
+    <option>PhD in Immunology</option>
+    <option>PhD in Information and Knowledge Management</option>
+    <option>PhD in Mathematics</option>
+    <option>PhD in Mechanical Engineering</option>
+    <option>PhD in Nutrition and Dietetics</option>
+    <option>PhD in Physics</option>
+    <option>PhD in Public Health ( Epidemiology and Biostatistics, Epidemiology and Disease Control, Epidemiology and Informatics, Health Systems and Health, Health Records Management, Environmental and Occupational Health, Population and Communication Health, and Health Economics)</option>
+    <option>PhD in Real Estate and Property Management</option>
+    <option>PhD in Statistics</option>
+    <option>PhD in Tourism Management</option>
+  </select>
+
+  <label>Filter by Gender:</label>
+  <select id="filterGender">
+    <option value="">All</option>
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+  </select>
+
+  <label>Search:</label>
+  <input type="text" id="searchInput" placeholder="Search by any field...">
+
+  <br>
+  <button id="logoutBtn">Logout</button>
+  <button id="downloadPDF">Download PDF</button>
+
+  <table id="membersTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Admission Number</th>
+        <th>Course</th>
+        <th>Year</th>
+        <th>Joining Year</th>
+        <th>End Year</th>
+        <th>Phone Number</th>
+        <th>Gender</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+  // Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCkDsmeP3rJ2ZFd2P_rxOHeYEQuZugt4TY",
+    authDomain: "msatuk-registration-914e1.firebaseapp.com",
+    projectId: "msatuk-registration-914e1",
+    storageBucket: "msatuk-registration-914e1.appspot.com",
+    messagingSenderId: "369985866161",
+    appId: "1:369985866161:web:4f89372df63d469e799590",
+    measurementId: "G-VT0SNPM0QH"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  const tbody = document.querySelector("#membersTable tbody");
+  let membersData = [];
+
+  // Login
+  document.getElementById("loginBtn").addEventListener("click", () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    signInWithEmailAndPassword(auth, email, password)
+      .then(() => document.getElementById("loginMessage").textContent = "")
+      .catch(err => document.getElementById("loginMessage").textContent = err.message);
+  });
+
+  // Logout
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    signOut(auth).catch(err => console.error("Logout error:", err));
+  });
+
+  // Auth State Listener
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      document.getElementById("loginForm").style.display = "none";
+      document.getElementById("membersSection").style.display = "block";
+      loadMembers();
+    } else {
+      document.getElementById("loginForm").style.display = "block";
+      document.getElementById("membersSection").style.display = "none";
+    }
+    document.body.style.visibility = "visible";
+  });
+
+  async function loadMembers() {
+    tbody.innerHTML = "";
+    membersData = [];
+
+    const snapshot = await getDocs(collection(db, "members"));
+    snapshot.forEach(doc => membersData.push(doc.data()));
+
+    membersData.sort((a, b) => {
+      const yearA = calculateAcademicYear(a.joinYear);
+      const yearB = calculateAcademicYear(b.joinYear);
+      return yearA - yearB || a.course.localeCompare(b.course) || a.admission.localeCompare(b.admission);
+    });
+
+    displayMembers();
+  }
+
+  function calculateAcademicYear(joinYear) {
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth() + 1;
+    let year = currentYear - joinYear;
+    if (currentMonth >= 9) year += 1;
+    if (year < 1) year = 1;
+    return year;
+  }
+
+  function getFilteredMembers() {
+    const yearFilter = document.getElementById("filterYear").value;
+    const courseFilter = document.getElementById("filterCourse").value.toLowerCase();
+    const genderFilter = document.getElementById("filterGender").value;
+    const searchValue = document.getElementById("searchInput").value.toLowerCase();
+
+    return membersData.filter(member => {
+      const calculatedYear = calculateAcademicYear(member.joinYear);
+      const matchesYear = !yearFilter || calculatedYear == yearFilter;
+      const matchesCourse = !courseFilter || member.course.toLowerCase() === courseFilter;
+      const matchesGender = !genderFilter || member.gender == genderFilter;
+      const matchesSearch = Object.values(member).some(val => String(val).toLowerCase().includes(searchValue));
+      return matchesYear && matchesCourse && matchesGender && matchesSearch;
+    });
+  }
+
+  // Turn the select into a searchable dropdown
+  $(document).ready(function() {
+    $('#filterCourse').select2({
+      placeholder: "Select or search a course"
+    });
+
+    // Keep your filtering function linked
+    $('#filterCourse').on('change', displayMembers);
+  });
+
+  function displayMembers() {
+    tbody.innerHTML = "";
+    getFilteredMembers().forEach(data => {
+      const calculatedYear = calculateAcademicYear(data.joinYear);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${data.name}</td>
+        <td>${data.admission}</td>
+        <td>${data.course}</td>
+        <td>${calculatedYear}</td>
+        <td>${data.joinYear}</td>
+        <td>${data.endYear}</td>
+        <td>${data.phone}</td>
+        <td>${data.gender}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Filters
+  document.getElementById("filterYear").addEventListener("input", displayMembers);
+  document.getElementById("filterCourse").addEventListener("change", displayMembers);
+  document.getElementById("filterGender").addEventListener("change", displayMembers);
+  document.getElementById("searchInput").addEventListener("input", displayMembers);
+
+  // PDF Download
+  document.getElementById("downloadPDF").addEventListener("click", () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const filtered = getFilteredMembers();
+    const tableData = filtered.map(m => [
+      m.name, m.admission, m.course, calculateAcademicYear(m.joinYear), m.joinYear, m.endYear, m.phone
+    ]);
+
+    const yearFilter = document.getElementById("filterYear").value || "All";
+    const courseFilter = document.getElementById("filterCourse").value || "All";
+    const genderFilter = document.getElementById("filterGender").value || "All";
+
+    doc.setFontSize(16);
+    doc.text("MSATUK Member List", 14, 15);
+    doc.setFontSize(10);
+    doc.text(`Filters - Year: ${yearFilter}, Course: ${courseFilter}, Gender: ${genderFilter}`, 14, 22);
+    doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 28);
+
+    doc.autoTable({
+      startY: 32,
+      head: [["Name", "Admission Number", "Course", "Year", "Joining Year", "End Year", "Phone", "Gender"]],
+      body: tableData,
+      styles: { fontSize: 9, halign: 'left' },
+      headStyles: { fillColor: [33, 33, 33], textColor: 255 }
+    });
+
+    doc.save(`MSATUK_Members_${Date.now()}.pdf`);
+  });
+</script>
+
+</body>
+</html>
+
+
+
+
